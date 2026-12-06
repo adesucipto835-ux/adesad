@@ -1,0 +1,837 @@
+# SciVerse: Eksplorasi Sains Interaktif
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciVerse — Laboratorium Sains Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: rgba(17, 25, 40, 0.78);
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-emerald: #10b981;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f1f5f9;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.14) 0%, transparent 45%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+        .tab-btn {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #06b6d4, #6366f1);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
+            border-color: transparent;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            input[type="range"] {
+    
+    appearance: none; /* Tambahkan baris ini */
+    background: rgba(255, 255, 255, 0.12);
+    height: 6px;
+    border-radius: 999px;
+    outline: none;
+}
+
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #22d3ee;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0.9; }
+            100% { transform: translateY(-90px) scale(1.3); opacity: 0; }
+        }
+        .chem-bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+            animation: bubbleRise 1.6s ease-in infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-xl tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">SciVerse</span>
+                    <p class="text-[11px] text-slate-400 tracking-wider uppercase">Lab Sains Interaktif</p>
+                </div>
+            </div>
+
+            <!-- Score & Level Badge -->
+            <div class="flex items-center gap-3 bg-slate-900/80 px-3.5 py-1.5 rounded-full border border-slate-700/70">
+                <span class="text-xs text-slate-400">Poin Eksplorasi:</span>
+                <span id="xp-counter" class="font-display font-bold text-cyan-400 text-sm">0 XP</span>
+                <span id="rank-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-medium">Peneliti Pemula</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+
+        <!-- Hero Section -->
+        <section class="mb-8 text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-6 glass-panel rounded-2xl p-6 md:p-8 relative overflow-hidden">
+            <div class="max-w-2xl z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold mb-3">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    Eksperimen Langsung & Simulasi Real-Time
+                </div>
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-3">
+                    Jelajahi Keajaiban Sains Secara <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">Visual & Interaktif</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Uji hukum gravitasi orbit planet, campurkan unsur kimia untuk melihat reaksi molekul, dan taklukkan tantangan kuis sains untuk mengumpulkan XP!
+                </p>
+            </div>
+            <div class="hidden md:flex items-center justify-center w-36 h-36 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-purple-500/20 border border-white/10 animate-float shrink-0">
+                <span class="text-6xl select-none">⚛️</span>
+            </div>
+        </section>
+
+        <!-- Structured Module Navigation -->
+        <nav class="grid grid-cols-3 gap-2 sm:gap-4 mb-6" aria-label="Modul Sains">
+            <button onclick="switchTab('astro')" id="tab-astro" class="tab-btn active flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3 px-3 rounded-xl border border-slate-700/70 bg-slate-900/50 text-slate-300 font-semibold text-xs sm:text-sm cursor-pointer">
+                <span class="text-lg">🪐</span>
+                <span>1. Simulasi Gravitasi</span>
+            </button>
+            <button onclick="switchTab('chem')" id="tab-chem" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3 px-3 rounded-xl border border-slate-700/70 bg-slate-900/50 text-slate-300 font-semibold text-xs sm:text-sm cursor-pointer">
+                <span class="text-lg">🧪</span>
+                <span>2. Lab Reaksi Kimia</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3 px-3 rounded-xl border border-slate-700/70 bg-slate-900/50 text-slate-300 font-semibold text-xs sm:text-sm cursor-pointer">
+                <span class="text-lg">🧠</span>
+                <span>3. Tantangan Kuis</span>
+            </button>
+        </nav>
+
+        <!-- MODULE 1: ASTROPHYSICS & ORBIT SIMULATOR -->
+        <section id="panel-astro" class="module-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Interactive Canvas Area -->
+                <div class="lg:col-span-2 glass-panel rounded-2xl p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <span>🌌</span> Simulator Orbit & Gravitasi
+                            </h2>
+                            <p class="text-xs text-slate-400">Klik di mana saja pada ruang angkasa untuk meluncurkan satelit baru!</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="resetOrbitSim()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-600 transition cursor-pointer">
+                                Reset Orbit
+                            </button>
+                            <button onclick="toggleOrbitPause()" id="pause-orbit-btn" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 text-xs font-medium text-cyan-200 border border-cyan-500/40 transition cursor-pointer">
+                                Jeda
+                            </button>
+                        </div>
+                    </div>
+                    <div id="orbit-container" class="relative w-full h-72 sm:h-96 rounded-xl overflow-hidden bg-[#04070d] border border-slate-800 cursor-crosshair">
+                        <canvas id="orbitCanvas" class="w-full h-full block"></canvas>
+                        <div class="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-800 text-[11px] text-slate-300 pointer-events-none">
+                            Objek Aktif: <span id="planet-count" class="text-cyan-400 font-bold">2</span> | Rumus: <span class="font-mono text-amber-300">F = G·(m₁·m₂)/r²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls & Physics Explanation -->
+                <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-base text-cyan-300 border-b border-slate-800 pb-2">Parameter Fisika</h3>
+                        
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-300 font-medium">Massa Bintang Pusat (M)</span>
+                                <span id="mass-val" class="text-amber-400 font-bold">1000 M☉</span>
+                            </div>
+                            <input type="range" id="star-mass" min="300" max="2200" value="1000" class="w-full">
+                            <p class="text-[11px] text-slate-400 mt-1">Massa lebih besar menarik planet lebih kuat sehingga kecepatan orbit meningkat.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-300 font-medium">Kecepatan Luncur Satelit</span>
+                                <span id="vel-val" class="text-cyan-400 font-bold">3.8 km/s</span>
+                            </div>
+                            <input type="range" id="launch-vel" min="1.5" max="6.5" step="0.1" value="3.8" class="w-full">
+                            <p class="text-[11px] text-slate-400 mt-1">Terlalu lambat = jatuh ke bintang. Terlalu cepat = lepas dari gravitasi!</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs text-slate-300 font-medium">Tampilkan Jejak Lintasan</span>
+                            <input type="checkbox" id="show-trails" checked class="w-4 h-4 accent-cyan-500 rounded cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-indigo-500/30 rounded-xl p-3.5 text-xs space-y-1.5">
+                        <div class="font-bold text-indigo-300 flex items-center gap-1.5">
+                            <span>💡</span> Fakta Hukum Kepler
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Planet bergerak paling cepat saat berada di titik terdekat dengan bintang (<strong>Perihelion</strong>) karena energi potensial gravitasi berubah menjadi energi kinetik.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: VIRTUAL CHEMISTRY LAB -->
+        <section id="panel-chem" class="module-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Element Selector -->
+                <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span>⚗️</span> Rak Unsur & Reagen
+                    </h2>
+                    <p class="text-xs text-slate-400">Pilih tepat <strong>2 zat</strong> di bawah ini untuk mereaksikannya di dalam tabung lab:</p>
+                    
+                    <div class="grid grid-cols-2 gap-2.5" id="reagent-grid">
+                        <!-- Generated via JS -->
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-between gap-3">
+                        <button onclick="clearBeaker()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-600 transition cursor-pointer">
+                            Kosongkan
+                        </button>
+                        <button onclick="reactElements()" id="react-btn" class="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-xs sm:text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                            ⚡ Reaksikan Sekarang!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Reaction Beaker & Result -->
+                <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-base text-emerald-300">Tabung Reaksi Virtual</h3>
+                        <span id="selected-formula" class="font-mono text-xs px-2.5 py-1 rounded-md bg-slate-900 text-cyan-300 border border-slate-700">Belum ada zat dipilih</span>
+                    </div>
+
+                    <!-- Visual Beaker Animation -->
+                    <div class="my-6 flex flex-col items-center justify-center">
+                        <div class="relative w-36 h-44 border-x-4 border-b-4 border-slate-400/60 rounded-b-3xl bg-slate-900/40 overflow-hidden flex items-end justify-center shadow-inner">
+                            <!-- Liquid Fill -->
+                            <div id="beaker-liquid" class="w-full h-0 transition-all duration-700 ease-out relative flex items-center justify-center" style="background-color: rgba(56, 189, 248, 0.2);">
+                                <div id="bubble-layer" class="inset-0 absolute overflow-hidden pointer-events-none"></div>
+                            </div>
+                            <!-- Measurement Lines -->
+                            <div class="absolute left-2 top-8 w-3 h-0.5 bg-slate-500/60"></div>
+                            <div class="absolute left-2 top-16 w-5 h-0.5 bg-slate-500/60"></div>
+                            <div class="absolute left-2 top-24 w-3 h-0.5 bg-slate-500/60"></div>
+                            <div class="absolute left-2 top-32 w-5 h-0.5 bg-slate-500/60"></div>
+                        </div>
+                        <div class="w-40 h-2 bg-slate-700 rounded-full mt-2 opacity-60"></div>
+                    </div>
+
+                    <!-- Reaction Output Card -->
+                    <div id="reaction-result" class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="reaction-title" class="font-bold text-sm text-white">Siap Melakukan Eksperimen</span>
+                            <span id="reaction-type-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Menunggu Input</span>
+                        </div>
+                        <p id="reaction-desc" class="text-xs text-slate-300 leading-relaxed">
+                            Pilih dua bahan kimia dari rak di sebelah kiri lalu tekan tombol "Reaksikan Sekarang!" untuk mengamati pembentukan senyawa baru.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: INTERACTIVE SCIENCE QUIZ -->
+        <section id="panel-quiz" class="module-panel hidden">
+            <div class="max-w-2xl mx-auto glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <span>🚀</span> Kuis Detektif Sains
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Jawab pertanyaan logika & fenomena alam untuk meraih +25 XP per soal!</p>
+                    </div>
+                    <span id="quiz-progress" class="font-display font-bold text-sm px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                        Soal 1 / 5
+                    </span>
+                </div>
+
+                <div id="quiz-body" class="space-y-5">
+                    <div class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300" id="quiz-category">
+                        Fisika Kuantum & Cahaya
+                    </div>
+                    <h3 id="quiz-question" class="text-base sm:text-lg font-semibold text-white leading-snug">
+                        Memuat pertanyaan...
+                    </h3>
+
+                    <div id="quiz-options" class="space-y-2.5">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Feedback Box -->
+                    <div id="quiz-feedback" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border"></div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="next-quiz-btn" onclick="nextQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-bold text-xs sm:text-sm shadow-lg cursor-pointer">
+                            Soal Berikutnya →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification (Replaces alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass-panel border-cyan-500/50 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <span id="toast-icon" class="text-lg">✨</span>
+            <span id="toast-msg" class="text-xs sm:text-sm font-medium text-white">Notifikasi</span>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE & XP SYSTEM ---
+        let userXP = 0;
+        const discoveredReactions = new Set();
+
+        function addXP(points, reason) {
+            userXP += points;
+            document.getElementById('xp-counter').textContent = `${userXP} XP`;
+            const badge = document.getElementById('rank-badge');
+            if (userXP >= 150) {
+                badge.textContent = "Profesor Astro-Kimia";
+                badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold";
+            } else if (userXP >= 60) {
+                badge.textContent = "Ilmuwan Muda";
+                badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold";
+            }
+            showToast(`+${points} XP: ${reason}`, "🌟");
+        }
+
+        function showToast(msg, icon = "ℹ️") {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- TAB NAVIGATION ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if (tabName === 'astro') {
+                resizeOrbitCanvas();
+            }
+        }
+
+        // --- MODULE 1: ORBIT & GRAVITY SIMULATOR ---
+        const canvas = document.getElementById('orbitCanvas');
+        const ctx = canvas.getContext('2d');
+        let orbitPaused = false;
+        let starMass = 1000;
+        let launchSpeed = 3.8;
+        let planets = [];
+        let starsBg = [];
+
+        function resizeOrbitCanvas() {
+            const container = document.getElementById('orbit-container');
+            if (!container) return;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            initStarsBg();
+        }
+
+        function initStarsBg() {
+            starsBg = [];
+            for (let i = 0; i < 75; i++) {
+                starsBg.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.4 + 0.3,
+                    alpha: Math.random() * 0.7 + 0.2
+                });
+            }
+        }
+
+        function resetOrbitSim() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            planets = [
+                { x: cx, y: cy - 85, vx: 3.4, vy: 0, r: 6, color: '#38bdf8', trail: [] },
+                { x: cx, y: cy + 135, vx: -2.7, vy: 0, r: 8, color: '#a855f7', trail: [] }
+            ];
+            updatePlanetCount();
+        }
+
+        function updatePlanetCount() {
+            document.getElementById('planet-count').textContent = planets.length;
+        }
+
+        function toggleOrbitPause() {
+            orbitPaused = !orbitPaused;
+            document.getElementById('pause-orbit-btn').textContent = orbitPaused ? "Lanjutkan" : "Jeda";
+        }
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Calculate perpendicular tangential velocity for orbit
+            const dx = clickX - cx;
+            const dy = clickY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 28) return;
+
+            const tx = -dy / dist;
+            const ty = dx / dist;
+            const colors = ['#34d399', '#fbbf24', '#f472b6', '#60a5fa', '#fb923c'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+            planets.push({
+                x: clickX,
+                y: clickY,
+                vx: tx * launchSpeed,
+                vy: ty * launchSpeed,
+                r: Math.random() * 3 + 4.5,
+                color: randomColor,
+                trail: []
+            });
+            updatePlanetCount();
+            if (planets.length === 4) {
+                addXP(15, "Membangun sistem multi-planet!");
+            }
+        });
+
+        document.getElementById('star-mass').addEventListener('input', (e) => {
+            starMass = parseFloat(e.target.value);
+            document.getElementById('mass-val').textContent = `${starMass} M☉`;
+        });
+
+        document.getElementById('launch-vel').addEventListener('input', (e) => {
+            launchSpeed = parseFloat(e.target.value);
+            document.getElementById('vel-val').textContent = `${launchSpeed.toFixed(1)} km/s`;
+        });
+
+        function animateOrbit() {
+            requestAnimationFrame(animateOrbit);
+            if (orbitPaused || document.getElementById('panel-astro').classList.contains('hidden')) return;
+
+            ctx.fillStyle = '#04070d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Background stars
+            starsBg.forEach(s => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Central Star Glow
+            const starRadius = 14 + (starMass / 2200) * 10;
+            const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, starRadius * 2.8);
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.4, '#f59e0b');
+            grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, starRadius * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(cx, cy, starRadius * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+
+            const showTrails = document.getElementById('show-trails').checked;
+
+            // Update Planets
+            for (let i = planets.length - 1; i >= 0; i--) {
+                const p = planets[i];
+                const dx = cx - p.x;
+                const dy = cy - p.y;
+                const distSq = dx * dx + dy * dy;
+                const dist = Math.sqrt(distSq);
+
+                // Collision with star
+                if (dist < starRadius + p.r * 0.5) {
+                    planets.splice(i, 1);
+                    updatePlanetCount();
+                    continue;
+                }
+
+                // Escaped bounds far away
+                if (dist > Math.max(canvas.width, canvas.height) * 1.5) {
+                    planets.splice(i, 1);
+                    updatePlanetCount();
+                    continue;
+                }
+
+                const force = (starMass * 0.85) / distSq;
+                const ax = force * (dx / dist);
+                const ay = force * (dy / dist);
+
+                p.vx += ax;
+                p.vy += ay;
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (showTrails) {
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 55) p.trail.shift();
+
+                    ctx.beginPath();
+                    for (let t = 0; t < p.trail.length; t++) {
+                        const pt = p.trail[t];
+                        if (t === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    }
+                    ctx.strokeStyle = p.color + '55';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else {
+                    p.trail = [];
+                }
+
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // --- MODULE 2: CHEMISTRY LAB ---
+        const reagents = [
+            { id: 'H2', symbol: 'H₂', name: 'Gas Hidrogen', color: '#38bdf8' },
+            { id: 'O2', symbol: 'O₂', name: 'Gas Oksigen', color: '#60a5fa' },
+            { id: 'Na', symbol: 'Na', name: 'Logam Natrium', color: '#cbd5e1' },
+            { id: 'Cl2', symbol: 'Cl₂', name: 'Gas Klorin', color: '#a3e635' },
+            { id: 'HCl', symbol: 'HCl', name: 'Asam Klorida', color: '#facc15' },
+            { id: 'NaOH', symbol: 'NaOH', name: 'Natrium Hidroksida', color: '#c084fc' }
+        ];
+
+        const reactionsDB = {
+            'H2+O2': {
+                title: 'Pembentukan Air (2H₂ + O₂ → 2H₂O)',
+                type: 'Reaksi Eksotermis',
+                liquidColor: 'rgba(14, 165, 233, 0.72)',
+                bubbles: true,
+                desc: 'Hidrogen dan oksigen bereaksi melepaskan energi panas yang tinggi dan membentuk molekul air murni (H₂O) yang jernih.'
+            },
+            'Cl2+Na': {
+                title: 'Garam Dapur (2Na + Cl₂ → 2NaCl)',
+                type: 'Ikatan Ionik',
+                liquidColor: 'rgba(241, 245, 249, 0.85)',
+                bubbles: true,
+                desc: 'Logam natrium yang reaktif dan gas klorin beracun bersatu membentuk kristal Natrium Klorida (NaCl) yang aman dikonsumsi.'
+            },
+            'HCl+NaOH': {
+                title: 'Netralisasi Asam-Basa (HCl + NaOH → NaCl + H₂O)',
+                type: 'Netralisasi pH 7',
+                liquidColor: 'rgba(52, 211, 153, 0.65)',
+                bubbles: true,
+                desc: 'Asam kuat dan basa kuat saling menetralkan, menghasilkan larutan garam netral serta peningkatan suhu larutan.'
+            },
+            'HCl+Na': {
+                title: 'Reaksi Logam & Asam (2Na + 2HCl → 2NaCl + H₂↑)',
+                type: 'Pelepasan Gas H₂',
+                liquidColor: 'rgba(251, 191, 36, 0.72)',
+                bubbles: true,
+                desc: 'Reaksi berlangsung sangat cepat! Menghasilkan gelembung gas hidrogen yang mudah terbakar dan larutan garam.'
+            }
+        };
+
+        let selectedReagents = [];
+
+        function renderReagents() {
+            const grid = document.getElementById('reagent-grid');
+            grid.innerHTML = reagents.map(r => {
+                const isSelected = selectedReagents.includes(r.id);
+                return `
+                    <button onclick="toggleReagent('${r.id}')" class="p-3 rounded-xl border text-left transition flex items-center gap-3 cursor-pointer ${
+                        isSelected 
+                        ? 'bg-emerald-500/20 border-emerald-400 shadow-md shadow-emerald-500/10' 
+                        : 'bg-slate-900/70 border-slate-700/80 hover:border-slate-500'
+                    }">
+                        <span class="w-9 h-9 rounded-lg flex items-center justify-center font-display font-bold text-sm text-slate-950 shrink-0" style="background-color: ${r.color}">
+                            ${r.symbol}
+                        </span>
+                        <div class="overflow-hidden">
+                            <div class="text-xs font-bold text-white truncate">${r.name}</div>
+                            <div class="text-[10px] text-slate-400">${isSelected ? '✓ Terpilih' : 'Klik untuk pilih'}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const formulaEl = document.getElementById('selected-formula');
+            if (selectedReagents.length === 0) {
+                formulaEl.textContent = 'Belum ada zat dipilih';
+            } else {
+                const symbols = selectedReagents.map(id => reagents.find(x => x.id === id).symbol);
+                formulaEl.textContent = symbols.join('  +  ');
+            }
+        }
+
+        function toggleReagent(id) {
+            if (selectedReagents.includes(id)) {
+                selectedReagents = selectedReagents.filter(item => item !== id);
+            } else {
+                if (selectedReagents.length >= 2) {
+                    selectedReagents.shift();
+                }
+                selectedReagents.push(id);
+            }
+            renderReagents();
+        }
+
+        function clearBeaker() {
+            selectedReagents = [];
+            renderReagents();
+            const liquid = document.getElementById('beaker-liquid');
+            liquid.style.height = '0%';
+            document.getElementById('bubble-layer').innerHTML = '';
+            document.getElementById('reaction-title').textContent = 'Tabung Dibersihkan';
+            document.getElementById('reaction-type-badge').textContent = 'Siap';
+            document.getElementById('reaction-desc').textContent = 'Pilih dua zat kimia baru untuk memulai eksperimen berikutnya.';
+        }
+
+        function reactElements() {
+            if (selectedReagents.length < 2) {
+                showToast("Pilih 2 zat kimia terlebih dahulu!", "⚠️");
+                return;
+            }
+
+            const key = [...selectedReagents].sort().join('+');
+            const liquid = document.getElementById('beaker-liquid');
+            const bubbleLayer = document.getElementById('bubble-layer');
+            bubbleLayer.innerHTML = '';
+
+            liquid.style.height = '68%';
+
+            if (reactionsDB[key]) {
+                const res = reactionsDB[key];
+                liquid.style.backgroundColor = res.liquidColor;
+                document.getElementById('reaction-title').textContent = res.title;
+                document.getElementById('reaction-type-badge').textContent = res.type;
+                document.getElementById('reaction-type-badge').className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                document.getElementById('reaction-desc').textContent = res.desc;
+
+                if (res.bubbles) {
+                    for (let i = 0; i < 14; i++) {
+                        const b = document.createElement('div');
+                        b.className = 'chem-bubble';
+                        const size = Math.random() * 8 + 4;
+                        b.style.width = `${size}px`;
+                        b.style.height = `${size}px`;
+                        b.style.left = `${Math.random() * 85 + 5}%`;
+                        b.style.bottom = `${Math.random() * 20}px`;
+                        b.style.animationDelay = `${Math.random() * 1.2}s`;
+                        bubbleLayer.appendChild(b);
+                    }
+                }
+
+                if (!discoveredReactions.has(key)) {
+                    discoveredReactions.add(key);
+                    addXP(20, `Menemukan reaksi ${res.type}!`);
+                }
+            } else {
+                liquid.style.backgroundColor = 'rgba(148, 163, 184, 0.35)';
+                document.getElementById('reaction-title').textContent = 'Campuran Fisika (Tidak Bereaksi Spontan)';
+                document.getElementById('reaction-type-badge').textContent = 'Campuran Stabil';
+                document.getElementById('reaction-type-badge').className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300";
+                document.getElementById('reaction-desc').textContent = 'Kedua zat ini bercampur secara fisik tanpa membentuk ikatan kimia baru pada suhu ruang standar. Coba kombinasi lain seperti H₂ + O₂ atau Na + Cl₂!';
+            }
+        }
+
+        // --- MODULE 3: SCIENCE QUIZ ---
+        const quizData = [
+            {
+                category: "Astrofisika",
+                question: "Mengapa astronot di Stasiun Luar Angkasa Internasional (ISS) tampak melayang tanpa bobot?",
+                options: [
+                    "Karena di orbit ISS sama sekali tidak ada gravitasi Bumi",
+                    "Karena ISS dan astronot berada dalam kondisi jatuh bebas terus-menerus mengelilingi Bumi",
+                    "Karena atmosfer luar angkasa mendorong tubuh mereka ke atas",
+                    "Karena medan magnet Bumi menolak pakaian antariksa"
+                ],
+                answer: 1,
+                explanation: "Gravitasi Bumi di ketinggian ISS masih sekitar 90% dari gravitasi di permukaan! Astronot melayang karena kecepatan menyamping ISS membuat mereka terus 'jatuh' melengkung mengikuti kelengkungan Bumi."
+            },
+            {
+                category: "Kimia & Materi",
+                question: "Mengapa es batu dapat mengapung di atas air cair, padahal es adalah bentuk padat dari air?",
+                options: [
+                    "Karena es mengandung banyak gelembung udara terperangkap",
+                    "Karena ikatan hidrogen membentuk struktur kristal heksagonal yang lebih renggang sehingga massa jenis es lebih kecil",
+                    "Karena air cair memiliki tegangan permukaan yang menolak benda dingin",
+                    "Karena suhu dingin mengurangi massa atom hidrogen"
+                ],
+                answer: 1,
+                explanation: "Saat air membeku, ikatan hidrogen mengunci molekul dalam kisi kristal terbuka. Akibatnya volume memuai sekitar 9% dan densitasnya lebih rendah daripada air cair."
+            },
+            {
+                category: "Biologi Sel",
+                question: "Organel sel manakah yang dijuluki 'pembangkit tenaga sel' karena menghasilkan sebagian besar energi ATP?",
+                options: [
+                    "Ribosom",
+                    "Badan Golgi",
+                    "Mitokondria",
+                    "Lisosom"
+                ],
+                answer: 2,
+                explanation: "Mitokondria mengubah nutrisi (glukosa dan asam lemak) bersama oksigen menjadi Adenosina Trifosfat (ATP) melalui proses respirasi seluler."
+            },
+            {
+                category: "Fisika Gelombang",
+                question: "Ketika petir menyambar di kejauhan, mengapa kita selalu melihat kilatan cahaya terlebih dahulu sebelum mendengar suara guntur?",
+                options: [
+                    "Cahaya merambat jauh lebih cepat (~300.000 km/detik) dibandingkan bunyi (~343 m/detik)",
+                    "Guntur baru terbentuk beberapa detik setelah kilat menghilang",
+                    "Mata manusia memproses sinyal lebih lambat daripada telinga",
+                    "Suara guntur terhambat oleh awan hujan"
+                ],
+                answer: 0,
+                explanation: "Kecepatan cahaya di udara hampir satu juta kali lebih cepat daripada kecepatan gelombang bunyi, sehingga cahaya tiba hampir seketika."
+            },
+            {
+                category: "Ilmu Bumi",
+                question: "Fenomena Aurora Borealis di langit kutub terjadi akibat interaksi antara...",
+                options: [
+                    "Pantulan cahaya bulan pada lapisan es kutub",
+                    "Partikel bermuatan dari angin matahari yang bertumbukan dengan gas di atmosfer atas Bumi",
+                    "Pembiasan sinar matahari oleh kristal garam di stratosfer",
+                    "Gelombang radio dari satelit komunikasi"
+                ],
+                answer: 1,
+                explanation: "Medan magnet Bumi mengarahkan partikel bermuatan dari matahari menuju kutub, mengeksitasi atom oksigen dan nitrogen yang kemudian memancarkan cahaya hijau dan ungu."
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizAnswered = false;
+
+        function loadQuestion() {
+            const q = quizData[currentQuizIdx];
+            quizAnswered = false;
+            document.getElementById('quiz-progress').textContent = `Soal ${currentQuizIdx + 1} / ${quizData.length}`;
+            document.getElementById('quiz-category').textContent = q.category;
+            document.getElementById('quiz-question').textContent = q.question;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-quiz-btn').classList.add('hidden');
+
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectAnswer(${idx})" id="opt-${idx}" class="w-full text-left p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm text-slate-200 transition flex items-start gap-3 cursor-pointer">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectAnswer(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizData[currentQuizIdx];
+            const feedback = document.getElementById('quiz-feedback');
+            const selectedBtn = document.getElementById(`opt-${idx}`);
+            const correctBtn = document.getElementById(`opt-${q.answer}`);
+
+            if (idx === q.answer) {
+                selectedBtn.classList.remove('bg-slate-900/80', 'border-slate-700/80');
+                selectedBtn.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-white');
+                feedback.className = "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border bg-emerald-950/50 border-emerald-500/40 text-emerald-200";
+                feedback.innerHTML = `<strong>✅ Tepat Sekali!</strong> ${q.explanation}`;
+                addXP(25, "Jawaban kuis sains benar!");
+            } else {
+                selectedBtn.classList.remove('bg-slate-900/80', 'border-slate-700/80');
+                selectedBtn.classList.add('bg-rose-500/20', 'border-rose-400', 'text-white');
+                correctBtn.classList.remove('bg-slate-900/80', 'border-slate-700/80');
+                correctBtn.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-white');
+                feedback.className = "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border bg-rose-950/40 border-rose-500/40 text-rose-200";
+                feedback.innerHTML = `<strong>❌ Kurang Tepat.</strong> ${q.explanation}`;
+            }
+
+            feedback.classList.remove('hidden');
+            const nextBtn = document.getElementById('next-quiz-btn');
+            nextBtn.textContent = currentQuizIdx < quizData.length - 1 ? "Soal Berikutnya →" : "Ulangi Kuis ↻";
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuizIdx = (currentQuizIdx + 1) % quizData.length;
+            loadQuestion();
+        }
+
+        // --- INITIALIZATION ---
+        window.addEventListener('resize', resizeOrbitCanvas);
+        window.onload = function() {
+            resizeOrbitCanvas();
+            resetOrbitSim();
+            animateOrbit();
+            renderReagents();
+            loadQuestion();
+        };
+    </script>
+</body>
+</html>
+
+
